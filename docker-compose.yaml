@@ -1,0 +1,123 @@
+version: '3.8'
+
+services:
+  # ==================== Бэкенд (Spring Boot) ====================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: spring-backend
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_REDIS_HOST=redis
+      - SPRING_REDIS_PORT=6379
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/mydb  # если используете БД
+      - SPRING_DATASOURCE_USERNAME=user
+      - SPRING_DATASOURCE_PASSWORD=password
+    volumes:
+      - ./backend:/app
+      - ~/.m2:/root/.m2  # кеш Maven для ускорения сборки
+    depends_on:
+      - redis
+      - postgres  # если используете БД
+    networks:
+      - app-network
+
+  # ==================== Фронтенд (React) ====================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: react-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8080/api
+      - CHOKIDAR_USEPOLLING=true  # для hot reload в Docker
+      - WDS_SOCKET_PORT=3000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules  # избегаем перезаписи node_modules
+    stdin_open: true
+    tty: true
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+  # ==================== Nginx (прокси) ====================
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-proxy
+    ports:
+      - "81:81"
+      - "443:443"  # если нужен HTTPS
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./frontend/build:/usr/share/nginx/html  # для продакшн сборки
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - app-network
+
+  # ==================== Redis ====================
+  redis:
+    image: redis:7-alpine
+    container_name: redis-cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-}
+    networks:
+      - app-network
+
+  # ==================== PostgreSQL (опционально) ====================
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres-db
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=mydb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  # ==================== pgAdmin (опционально) ====================
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@admin.com
+      - PGADMIN_DEFAULT_PASSWORD=admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - app-network
+
+# ==================== Volumes ====================
+volumes:
+  redis-data:
+  postgres-data:
+  maven-repo:
+
+# ==================== Networks ====================
+networks:
+  app-network:
+    driver: bridge
+
+# sudo docker compose up -d
+# sudo docker compose down -v
+# sudo docker rm -f $(sudo docker ps -aq)
+# sudo docker compose logs -f frontend

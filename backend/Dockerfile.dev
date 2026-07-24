@@ -1,0 +1,13 @@
+FROM maven:3.9-eclipse-temurin-17
+
+WORKDIR /app
+
+# Копируем pom.xml для кеширования зависимостей
+COPY pom.xml .
+RUN mvn dependency:go-offline -B
+
+# Копируем исходники
+COPY src ./src
+
+# Запускаем в режиме разработки с горячей перезагрузкой
+CMD ["mvn", "spring-boot:run", "-Dspring-boot.run.profiles=dev"]
