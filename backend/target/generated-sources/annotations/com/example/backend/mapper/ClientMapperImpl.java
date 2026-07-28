@@ -1,0 +1,64 @@
+package com.example.backend.mapper;
+
+import com.example.backend.dto.client.ClientCreateDto;
+import com.example.backend.dto.client.ClientResponseDto;
+import com.example.backend.dto.client.ClientUpdateDto;
+import com.example.backend.entity.Client;
+import javax.annotation.processing.Generated;
+import org.springframework.stereotype.Component;
+
+@Generated(
+    value = "org.mapstruct.ap.MappingProcessor",
+    date = "2026-07-28T14:22:08+0000",
+    comments = "version: 1.6.3, compiler: javac, environment: Java 17.0.19 (Eclipse Adoptium)"
+)
+@Component
+public class ClientMapperImpl implements ClientMapper {
+
+    @Override
+    public ClientResponseDto toResponseDto(Client client) {
+        if ( client == null ) {
+            return null;
+        }
+
+        Long id = null;
+        String name = null;
+        String phone = null;
+
+        id = client.getId();
+        name = client.getName();
+        phone = client.getPhone();
+
+        ClientResponseDto clientResponseDto = new ClientResponseDto( id, name, phone );
+
+        return clientResponseDto;
+    }
+
+    @Override
+    public Client toEntity(ClientCreateDto createDto) {
+        if ( createDto == null ) {
+            return null;
+        }
+
+        Client client = new Client();
+
+        client.setName( createDto.name() );
+        client.setPhone( createDto.phone() );
+
+        return client;
+    }
+
+    @Override
+    public void updateEntityFromDto(ClientUpdateDto updateDto, Client client) {
+        if ( updateDto == null ) {
+            return;
+        }
+
+        if ( updateDto.name() != null ) {
+            client.setName( updateDto.name() );
+        }
+        if ( updateDto.phone() != null ) {
+            client.setPhone( updateDto.phone() );
+        }
+    }
+}

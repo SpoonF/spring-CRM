@@ -1,0 +1,5 @@
+com/example/backend/mapper/OrderMapperImpl.class
+com/example/backend/mapper/ProductMapperImpl.class
+com/example/backend/mapper/OrderItemMapperImpl.class
+com/example/backend/BackendApplication.class
+com/example/backend/mapper/ClientMapperImpl.class
