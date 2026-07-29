@@ -6,9 +6,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.example.backend.dto.client.ClientUpdateDto;
-import com.example.backend.dto.product.ProductCreateDto;
-import com.example.backend.dto.product.ProductResponseDto;
+import com.example.backend.dto.product.*;
 import com.example.backend.entity.Product;
 import com.example.backend.mapper.ProductMapper;
 import com.example.backend.repository.ProductRepository;
@@ -19,9 +17,7 @@ public class ProductService {
     @Autowired private ProductMapper mapper;
 
     public List<ProductResponseDto> findAll() {
-        List<ProductResponseDto> list = repository.findAll().stream().map((Product product) -> {
-            return mapper.toResponseDto(product);
-        }).toList();
+        List<ProductResponseDto> list = mapper.toResponseDtoList(repository.findAll());
 
         return list;
     }
@@ -41,7 +37,7 @@ public class ProductService {
         return mapper.toResponseDto(repository.save(product));
     }
 
-    public ProductResponseDto update(Long id, ClientUpdateDto dto) {
+    public ProductResponseDto update(Long id, ProductUpdateDto dto) {
         Optional<Product> product = repository.findById(id);
 
         if(product.isEmpty()) { 

@@ -1,5 +1,6 @@
 /app/src/main/java/com/example/backend/BackendApplication.java
 /app/src/main/java/com/example/backend/Response.java
+/app/src/main/java/com/example/backend/WebConfig.java
 /app/src/main/java/com/example/backend/controller/ClientController.java
 /app/src/main/java/com/example/backend/controller/OrderController.java
 /app/src/main/java/com/example/backend/controller/ProductController.java

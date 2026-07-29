@@ -19,9 +19,7 @@ public class OrderService {
     @Autowired private OrderMapper mapper;
 
     public List<OrderResponseDto> findAll() {
-        List<OrderResponseDto> list = repository.findAll().stream().map((Order order) -> {
-            return mapper.toResponseDto(order);
-        }).toList();
+        List<OrderResponseDto> list = mapper.toResponseDtoList(repository.findAll());
 
         return list;
     }

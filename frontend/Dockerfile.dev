@@ -12,4 +12,4 @@ RUN npm install
 COPY . .
 
 # Запускаем Vite dev сервер
-CMD ["npm", "run", "dev"]
+CMD ["npm", "install", "&&","npm", "run", "dev"]

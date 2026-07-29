@@ -2,13 +2,12 @@ package com.example.backend.dto.orderItem;
 
 import java.math.BigDecimal;
 
-import com.example.backend.entity.Order;
-import com.example.backend.entity.Product;
+import com.example.backend.dto.product.ProductResponseDto;
 
 public record OrderItemResponseDto(
     Long id,
     Integer quantity,
     BigDecimal price,
-    Order order,
-    Product product
+    Long order_id,
+    ProductResponseDto product
 ) { }

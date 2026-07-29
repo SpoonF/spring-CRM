@@ -3,7 +3,9 @@ package com.example.backend.mapper;
 import com.example.backend.dto.orderItem.OrderItemCreateDto;
 import com.example.backend.dto.orderItem.OrderItemResponseDto;
 import com.example.backend.dto.orderItem.OrderItemUpdateDto;
+import com.example.backend.dto.product.ProductResponseDto;
 import com.example.backend.entity.OrderItem;
+import com.example.backend.entity.Product;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +14,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-07-28T14:22:08+0000",
+    date = "2026-07-29T12:02:46+0000",
     comments = "version: 1.6.3, compiler: javac, environment: Java 17.0.19 (Eclipse Adoptium)"
 )
 @Component
@@ -27,15 +29,16 @@ public class OrderItemMapperImpl implements OrderItemMapper {
         Long id = null;
         Integer quantity = null;
         BigDecimal price = null;
+        ProductResponseDto product = null;
 
         id = orderItem.getId();
         quantity = orderItem.getQuantity();
         price = orderItem.getPrice();
+        product = toProductResponseDto( orderItem.getProduct() );
 
-        Long order_id = null;
-        Long product_id = null;
+        Long order_id = orderItem.getOrder().getId();
 
-        OrderItemResponseDto orderItemResponseDto = new OrderItemResponseDto( id, quantity, price, order_id, product_id );
+        OrderItemResponseDto orderItemResponseDto = new OrderItemResponseDto( id, quantity, price, order_id, product );
 
         return orderItemResponseDto;
     }
@@ -94,5 +97,24 @@ public class OrderItemMapperImpl implements OrderItemMapper {
         }
 
         return list;
+    }
+
+    @Override
+    public ProductResponseDto toProductResponseDto(Product product) {
+        if ( product == null ) {
+            return null;
+        }
+
+        Long id = null;
+        String name = null;
+        BigDecimal price = null;
+
+        id = product.getId();
+        name = product.getName();
+        price = product.getPrice();
+
+        ProductResponseDto productResponseDto = new ProductResponseDto( id, name, price );
+
+        return productResponseDto;
     }
 }

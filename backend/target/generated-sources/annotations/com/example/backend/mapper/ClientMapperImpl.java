@@ -4,12 +4,14 @@ import com.example.backend.dto.client.ClientCreateDto;
 import com.example.backend.dto.client.ClientResponseDto;
 import com.example.backend.dto.client.ClientUpdateDto;
 import com.example.backend.entity.Client;
+import java.util.ArrayList;
+import java.util.List;
 import javax.annotation.processing.Generated;
 import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-07-28T14:22:08+0000",
+    date = "2026-07-29T12:02:47+0000",
     comments = "version: 1.6.3, compiler: javac, environment: Java 17.0.19 (Eclipse Adoptium)"
 )
 @Component
@@ -60,5 +62,33 @@ public class ClientMapperImpl implements ClientMapper {
         if ( updateDto.phone() != null ) {
             client.setPhone( updateDto.phone() );
         }
+    }
+
+    @Override
+    public List<ClientResponseDto> toResponseDtoList(List<Client> products) {
+        if ( products == null ) {
+            return null;
+        }
+
+        List<ClientResponseDto> list = new ArrayList<ClientResponseDto>( products.size() );
+        for ( Client client : products ) {
+            list.add( toResponseDto( client ) );
+        }
+
+        return list;
+    }
+
+    @Override
+    public List<Client> toEntityList(List<ClientCreateDto> createDtos) {
+        if ( createDtos == null ) {
+            return null;
+        }
+
+        List<Client> list = new ArrayList<Client>( createDtos.size() );
+        for ( ClientCreateDto clientCreateDto : createDtos ) {
+            list.add( toEntity( clientCreateDto ) );
+        }
+
+        return list;
     }
 }

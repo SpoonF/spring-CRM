@@ -1,7 +1,6 @@
 package com.example.backend.controller;
 
 import java.util.List;
-import java.util.Optional;
 
 import com.example.backend.dto.client.ClientCreateDto;
 import com.example.backend.dto.client.ClientResponseDto;

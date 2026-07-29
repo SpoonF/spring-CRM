@@ -8,9 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.example.backend.dto.client.ClientUpdateDto;
-import com.example.backend.dto.product.ProductCreateDto;
-import com.example.backend.dto.product.ProductResponseDto;
+import com.example.backend.dto.product.*;
 import com.example.backend.services.ProductService;
 
 import jakarta.validation.Valid;
@@ -44,7 +42,7 @@ public class ProductController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ProductResponseDto> update(@PathVariable Long id, @RequestBody ClientUpdateDto dto) {
+    public ResponseEntity<ProductResponseDto> update(@PathVariable Long id, @RequestBody ProductUpdateDto dto) {
         return new ResponseEntity<ProductResponseDto>(productService.update(id, dto), HttpStatus.OK);
     }
 
