@@ -49,11 +49,9 @@ export default function ClientsPage(){
                     <Table sx={{ minWidth: 650 }} aria-label="simple table">
                         <TableHead>
                             <TableRow>
-                                <TableCell>Dessert (100g serving)</TableCell>
-                                <TableCell align="right">Calories</TableCell>
-                                <TableCell align="right">Fat&nbsp;(g)</TableCell>
-                                <TableCell align="right">Carbs&nbsp;(g)</TableCell>
-                                <TableCell align="right">Protein&nbsp;(g)</TableCell>
+                                <TableCell>Id</TableCell>
+                                <TableCell align="right">Name</TableCell>
+                                <TableCell align="right">Phone</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -70,20 +68,6 @@ export default function ClientsPage(){
                         </TableBody>
                     </Table>
                     </TableContainer>
-                // <Table colls={3}>
-                //     <TableRow>
-                //         <TableCell>Id</TableCell>
-                //         <TableCell>Name</TableCell>
-                //         <TableCell>Phone</TableCell>
-                //     </TableRow>
-                //     {data.map((item, i) => 
-                //         <TableRow key={i}>
-                //             <TableCell>{item.id}</TableCell>
-                //             <TableCell>{item.name}</TableCell>
-                //             <TableCell>{item.phone}</TableCell>
-                //         </TableRow>
-                //     )}
-                // </Table> 
                 : null }
 
                 

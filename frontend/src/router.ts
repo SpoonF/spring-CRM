@@ -13,11 +13,17 @@ export class Route {
     public getPathname() {
         return this.pathname;
     }
+    public setPathname(pathname: string) {
+        this.pathname = pathname;
+    }
     public getComponent() {
         return this.component;
     }
     public getChildrens() {
         return this.childrens;
+    }
+    public setChildrens(childrens: Route[]) {
+        this.childrens = childrens;
     }
 }
 
@@ -29,15 +35,36 @@ type RouteParams = {
 export class Router {
     private currentPathname: string;
     private listeners = new Set<() => void>();
+    private shadowRoutes: Route[] = [];
     
     constructor(
         private routes: Route[] = []
     ) {
         this.currentPathname = window.location.pathname;
+        this.shadowRoutes = this.initRouteList(this.routes);
     }
 
     private notify() {
         for (const l of this.listeners) l();
+    }
+
+    private initRouteList(routes: Route[]): Route[] {
+        let resulte: Route[] = []
+        routes.forEach((route) => {
+            resulte.push(route);
+            if(route.getChildrens()) {
+                route.setChildrens(route.getChildrens().map((child) => {
+                    child.setPathname(route.getPathname()+child.getPathname())
+                    return child;
+                }))
+                resulte = [
+                    ...resulte,
+                    ...this.initRouteList(route.getChildrens())
+                ] 
+            }
+        })
+
+        return resulte;
     }
 
     public subscribe(listener: () => void) {
@@ -64,11 +91,12 @@ export class Router {
     }
 
     public getRoutes() {
-        return this.routes;
+        console.log(this.shadowRoutes)
+        return this.shadowRoutes;
     }
     public getCurrentPage() : (() => React.JSX.Element) | null{
-        const curentRoute = this.search(this.routes, { path:  this.currentPathname.split('/').filter((item) => item !== "").map((item) => '/' + item) })
-
+        // const curentRoute = this.search(this.routes, { path:  this.currentPathname.split('/').filter((item) => item !== "").map((item) => '/' + item) })
+        const curentRoute = this.shadowRoutes.find(route => route.getPathname() === this.currentPathname);
         return curentRoute ? curentRoute.getComponent() : null;
     };
     public navigate(path: string) {

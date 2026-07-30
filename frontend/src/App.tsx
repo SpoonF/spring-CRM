@@ -4,9 +4,6 @@ import './App.css'
 import Sidebar from './components/sidebar/sidebar'
 import CurrentPage from './pages/CurrentPage'
 
-
-
-
 function App() {
 
   return (
