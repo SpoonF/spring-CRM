@@ -9,7 +9,7 @@ export default {
             new Route("Client Add", "/create", ClientsCreatePage)
         ]),
         new Route("Products", "/products", ProductsPage , [
-            new Route("Client Add", "/create", ClientsCreatePage)
+            new Route("Product Add", "/create", ClientsCreatePage)
         ])
     ]),
     apiPath: 'http://localhost:8080/api/v1',
