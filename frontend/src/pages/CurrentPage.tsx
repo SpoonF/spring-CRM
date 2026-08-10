@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import store from "../store";
 
 function useRouterTick() {
@@ -31,9 +31,11 @@ export default function CurrentPage() {
 
   const CurrentPage = store.router.getCurrentPage();
 
+  const params = store.router.getParams();
+
   return (
     <>
-      {CurrentPage ? <CurrentPage /> : null}
+      {CurrentPage ? <CurrentPage {...params}/> : null}
     </>
   )
 }

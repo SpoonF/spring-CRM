@@ -1,26 +1,39 @@
 import type { ClientInterface } from "../../entity/client";
 import store from "../../store";
 import BaseForm from "../../components/form/base_form";
+import { Validator } from "../../validator";
 
+interface params {
+    id?: any
+}
 
-export default function ClientsCreatePage(){
+export default function ClientsCreatePage({ id }: params){
 
-    const validate = (client: ClientInterface, setErrors: any): boolean => {
-        const newErrors: Partial<ClientInterface> = {};
-        
-        if (!client.name.trim()) {
-            newErrors.name = 'Имя обязательно'
-        };
+    const validate = new Validator<ClientInterface>();
+    const phoneRegex = new RegExp(/(^8|7|\+7)((\d{10})|(\s\(\d{3}\)\s\d{3}\s\d{2}\s\d{2}))/);
 
-        if (!client.phone.trim()) {
-            newErrors.phone = 'Телефон обязательно'
-        };
-
-        setErrors(newErrors);
-        return Object.keys(newErrors).length === 0;
-    };
-
-  
+    validate.addRules({
+        attributeName: 'name',
+        rules: [
+            {
+                check: (value: string) => value.trim() !== '',
+                errorMessage: 'Имя обязательно'
+            }
+        ]
+    });
+    validate.addRules({
+        attributeName: 'phone',
+        rules: [
+            {
+                check: (value: string) => value.trim() !== '',
+                errorMessage: 'Телефон обязательно'
+            },
+            {
+                check: (value: string) => phoneRegex.test(value),
+                errorMessage: 'Некорректно указан номер'
+            }
+        ]
+    })
 
     return (
         <>
@@ -28,14 +41,15 @@ export default function ClientsCreatePage(){
            
            <div>
                 <BaseForm<ClientInterface>
-                    action={store.apiPath + "/clients"}
+                    action={store.apiPath + '/clients' + (id ? ('/' + id) : '')}
+                    isLoadData={!!id}
                     defaultData={{
-                        name: "",
-                        phone: ""
+                        name: '',
+                        phone: ''
                     }}
-                    method="POST"
+                    method={!!id ? "PUT" : "POST"}
                     validator={validate}
-                    onSucces={() => store.router.navigate("/clients")}
+                    onSuccess={() => store.router.navigate("/clients")}
                     />
 
            </div>

@@ -1,5 +1,5 @@
-import { useState, type ChangeEvent, type SubmitEvent } from "react";
-import { Button, TextField } from "@mui/material";
+import { useEffect, useState, type ChangeEvent, type SubmitEvent } from "react";
+import { Alert, Button, TextField } from "@mui/material";
 import type { Entity } from "../../entity/entity";
 import type { Validator } from "../../validator";
 
@@ -7,19 +7,30 @@ interface BaseFormPros<T extends Entity> {
     action: string,
     method: string,
     defaultData: T,
-    // validator?: (
-    //     formData: T,
-    //     setError: React.Dispatch<React.SetStateAction<Partial<T>>>   
-    // ) => boolean,
     validator?: Validator<T>,
-    onSucces?: () => void
+    onSuccess?: () => void,
+    isLoadData?: boolean 
 }
 
 
-export default function BaseForm<T extends Entity>({ defaultData, method, validator, action, onSucces  }: BaseFormPros<T>){
+export default function BaseForm<T extends Entity>({ defaultData, method, validator, action, onSuccess, isLoadData = false  }: BaseFormPros<T>){
     const [data, setData] = useState<T>(defaultData);
 
+
+    useEffect(() => {
+        if(isLoadData) {
+            fetch(action)
+                .then(response => response.json())
+                .then(newData => {
+                    setData(newData)
+                })
+        }
+
+        return;
+    }, [])
+
     const [errors, setErrors] = useState<Partial<T>>({});
+    const [serverError, setServerError] = useState<string>('');
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -32,29 +43,43 @@ export default function BaseForm<T extends Entity>({ defaultData, method, valida
     }
 
     const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+        setServerError('');
         e.preventDefault();
-        if (validator && !validator(data, setErrors)) return;
+        if (validator && !validator.validate(data)) {
+            validator.getErrors().forEach(error => {
+                error.attributeName
+                setErrors((prev) => ({ ...prev, [error.attributeName]: error.errorMessage }));
+            });
+            return;
+        }
+        console.log('not error');
 
         fetch(action, {
-            method: method,
+            method,
             body: JSON.stringify(data),
             headers: {
                 'Content-Type': 'application/json'
             }
         }).then(response => {
             if(response.ok) {
-                if(onSucces) onSucces();
+                if(onSuccess) onSuccess();
             }
             return response.json();
         }).then(data => {
+            console.log(data.error)
             
             if(data.errors) {
+                
                 data.errors.forEach((error: any) => {
                     setErrors((prev) => ({ ...prev, [error.field]: error.defaultMessage }));
                 });
+            } else if(data.error) {
+                setServerError(data.message);
             }
         }).catch((error) => {
-            // console.log(error);
+            if(error) {
+                setServerError(error.message);
+            }
         })
     }
 
@@ -63,10 +88,12 @@ export default function BaseForm<T extends Entity>({ defaultData, method, valida
     return (
         <>
            <form onSubmit={handleSubmit}>
-                {Object.keys(data).map((key) => {
+                { serverError !== '' ? <Alert variant="outlined" severity="error">{serverError}</Alert> : null }
+                {Object.keys(data).filter(key => key !== 'id').map((key) => {
                     const field = key as keyof T
                     return (
                         <TextField 
+                            key={key}
                             fullWidth
                             label={key}
                             name={key}

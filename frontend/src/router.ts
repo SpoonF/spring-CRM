@@ -1,5 +1,3 @@
-import { Component, useState, type Dispatch, type SetStateAction } from "react";
-
 export class Route {
     constructor(
         private name: string,
@@ -25,17 +23,26 @@ export class Route {
     public setChildrens(childrens: Route[]) {
         this.childrens = childrens;
     }
+    public *getParams() {
+        const regex = /{([^}]*)}/g;
+        let match;
+
+        while((match = regex.exec(this.pathname)) !== null) {
+            yield match;
+        }
+    }
 }
 
-type RouteParams = {
-    name?: string,
-    path?: string[],
-}
+// type RouteParams = {
+//     name?: string,
+//     path?: string[],
+// }
 
 export class Router {
     private currentPathname: string;
     private listeners = new Set<() => void>();
     private shadowRoutes: Route[] = [];
+    private currentParams: any = {};
     
     constructor(
         private routes: Route[] = []
@@ -72,23 +79,23 @@ export class Router {
         return () => this.listeners.delete(listener);
     }
 
-    private search(routes: Route[], params: RouteParams): Route | null {
-        for (const route of routes) {
-            if(params.name && params.name === route.getName()) {
-                return route;
-            }
+    // private search(routes: Route[], params: RouteParams): Route | null {
+    //     for (const route of routes) {
+    //         if(params.name && params.name === route.getName()) {
+    //             return route;
+    //         }
 
-            if(params.path && params.path[0] === route.getPathname()) {
-                if(route.getChildrens().length === 0 || params.path.length === 1) {
-                    return route;
-                }
+    //         if(params.path && params.path[0] === route.getPathname()) {
+    //             if(route.getChildrens().length === 0 || params.path.length === 1) {
+    //                 return route;
+    //             }
 
-                this.search(route.getChildrens(), params);
-            }
-        }
+    //             this.search(route.getChildrens(), params);
+    //         }
+    //     }
 
-        return null;
-    }
+    //     return null;
+    // }
 
     public getRoutes() {
         console.log(this.shadowRoutes)
@@ -96,9 +103,33 @@ export class Router {
     }
     public getCurrentPage() : (() => React.JSX.Element) | null{
         // const curentRoute = this.search(this.routes, { path:  this.currentPathname.split('/').filter((item) => item !== "").map((item) => '/' + item) })
-        const curentRoute = this.shadowRoutes.find(route => route.getPathname() === this.currentPathname);
+
+        const curentRoute = this.shadowRoutes.find(route => this.checkIsRoute(route));
         return curentRoute ? curentRoute.getComponent() : null;
     };
+
+    private checkIsRoute(route: Route) {
+        const regex = /{([^}]*)}/g;
+        const patternSegments = route.getPathname().split('/').filter(Boolean);
+        const pathSegments = this.currentPathname.split('/').filter(Boolean);
+
+        if(patternSegments.length !== pathSegments.length) {
+            return false;
+        }
+
+        this.currentParams = {};
+
+        for (let i = 0; i < patternSegments.length; i++) {
+            let match;
+            if(match = regex.exec(patternSegments[i])) {
+                this.currentParams[match[1]] = pathSegments[i];
+            } else if(patternSegments[i] !== pathSegments[i]) {
+                return false;
+            }
+        }
+
+        return true;
+    }
     public navigate(path: string) {
         this.currentPathname = path;
         window.history.pushState('','',this.currentPathname);
@@ -107,5 +138,12 @@ export class Router {
     public handlePopState() { 
         this.currentPathname = window.location.pathname;
         this.notify();
+    }
+
+    public getParams() {
+        return this.currentParams;
+    }
+    public isParams(): boolean {
+        return Boolean(Object.keys(this.currentParams));
     }
 }

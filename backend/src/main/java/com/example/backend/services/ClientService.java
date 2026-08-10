@@ -43,6 +43,8 @@ public class ClientService {
             .orElseThrow(() -> new RuntimeException("Client not found"));
 
         mapper.updateEntityFromDto(dto, client);
+        repository.save(client);
+
         return mapper.toResponseDto(client);
     }
 
