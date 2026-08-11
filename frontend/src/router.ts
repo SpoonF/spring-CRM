@@ -1,9 +1,13 @@
+export interface RouteOptions { 
+    hidden?: boolean
+}
 export class Route {
     constructor(
         private name: string,
         private pathname: string,
-        private component: () => React.JSX.Element,
+        private component: (arg: any) => React.JSX.Element,
         private childrens: Route[] = [],
+        private options: RouteOptions = {},
     ){};
     public getName() {
         return this.name;
@@ -31,6 +35,9 @@ export class Route {
             yield match;
         }
     }
+    public getOptions() {
+        return this.options;
+    }
 }
 
 // type RouteParams = {
@@ -43,6 +50,9 @@ export class Router {
     private listeners = new Set<() => void>();
     private shadowRoutes: Route[] = [];
     private currentParams: any = {};
+    private currentRouteName?: string;
+
+    
     
     constructor(
         private routes: Route[] = []
@@ -97,14 +107,14 @@ export class Router {
     //     return null;
     // }
 
-    public getRoutes() {
-        console.log(this.shadowRoutes)
-        return this.shadowRoutes;
+    public getRouteList() {
+        return this.shadowRoutes.filter(route => !route.getOptions().hidden);
     }
-    public getCurrentPage() : (() => React.JSX.Element) | null{
+    public getCurrentPage() : ((arg: any) => React.JSX.Element) | null{
         // const curentRoute = this.search(this.routes, { path:  this.currentPathname.split('/').filter((item) => item !== "").map((item) => '/' + item) })
 
         const curentRoute = this.shadowRoutes.find(route => this.checkIsRoute(route));
+        this.currentRouteName = curentRoute?.getName();
         return curentRoute ? curentRoute.getComponent() : null;
     };
 
@@ -145,5 +155,9 @@ export class Router {
     }
     public isParams(): boolean {
         return Boolean(Object.keys(this.currentParams));
+    }
+
+    public getRouteName() {
+        return this.currentRouteName;
     }
 }

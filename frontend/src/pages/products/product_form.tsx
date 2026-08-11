@@ -4,7 +4,7 @@ import type { ProductInterface } from "../../entity/product";
 import { Validator } from "../../validator";
 
 
-export default function ProductsCreatePage(){
+export default function ProductFormPage(){
 
     const validate = new Validator<ProductInterface>();
 
@@ -31,9 +31,9 @@ export default function ProductsCreatePage(){
 
     return (
         <>
-            <h1>Add Product</h1>
+            <h1>{store.router.getRouteName()}</h1>
            
-           <div>
+            <div>
                 <BaseForm<ProductInterface>
                     action={store.apiPath + "/products"}
                     defaultData={{
@@ -45,7 +45,7 @@ export default function ProductsCreatePage(){
                     onSuccess={() => store.router.navigate("/products")}
                     />
 
-           </div>
+            </div>
         </>
     );
 }

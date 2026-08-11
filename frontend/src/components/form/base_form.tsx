@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type SubmitEvent } from "react";
-import { Alert, Button, TextField } from "@mui/material";
+import { Alert, Box, Button, Paper, TextField } from "@mui/material";
 import type { Entity } from "../../entity/entity";
 import type { Validator } from "../../validator";
 
@@ -87,30 +87,34 @@ export default function BaseForm<T extends Entity>({ defaultData, method, valida
 
     return (
         <>
-           <form onSubmit={handleSubmit}>
-                { serverError !== '' ? <Alert variant="outlined" severity="error">{serverError}</Alert> : null }
-                {Object.keys(data).filter(key => key !== 'id').map((key) => {
-                    const field = key as keyof T
-                    return (
-                        <TextField 
-                            key={key}
+            <Paper sx={{ padding: 2 }}>
+                <form onSubmit={handleSubmit}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        { serverError !== '' ? <Alert variant="outlined" severity="error">{serverError}</Alert> : null }
+                        {Object.keys(data).filter(key => key !== 'id').map((key) => {
+                            const field = key as keyof T
+                            return (
+                                <TextField 
+                                    key={key}
+                                    fullWidth
+                                    label={key}
+                                    name={key}
+                                    value={data[field]} 
+                                    onChange={handleChange}
+                                    error={!!errors[field]}
+                                    helperText={errors[field] as any}
+                                    required/>
+                            )
+                        })}
+                        <Button
+                            type="submit" 
+                            variant="contained" 
+                            size="large"
                             fullWidth
-                            label={key}
-                            name={key}
-                            value={data[field]} 
-                            onChange={handleChange}
-                            error={!!errors[field]}
-                            helperText={errors[field] as any}
-                            required/>
-                    )
-                })}
-                <Button
-                    type="submit" 
-                    variant="contained" 
-                    size="large"
-                    fullWidth
-                >Отпрвит</Button>
-            </form>
+                        >Отправить</Button>
+                    </Box>
+                </form>
+            </Paper>
         </>
     );
 }

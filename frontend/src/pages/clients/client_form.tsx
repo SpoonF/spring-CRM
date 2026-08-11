@@ -7,7 +7,7 @@ interface params {
     id?: any
 }
 
-export default function ClientsCreatePage({ id }: params){
+export default function ClientFormPage({ id }: params){
 
     const validate = new Validator<ClientInterface>();
     const phoneRegex = new RegExp(/(^8|7|\+7)((\d{10})|(\s\(\d{3}\)\s\d{3}\s\d{2}\s\d{2}))/);
@@ -37,9 +37,9 @@ export default function ClientsCreatePage({ id }: params){
 
     return (
         <>
-            <h1>Add Client</h1>
+            <h1>{store.router.getRouteName()}</h1>
            
-           <div>
+            <div>
                 <BaseForm<ClientInterface>
                     action={store.apiPath + '/clients' + (id ? ('/' + id) : '')}
                     isLoadData={!!id}
@@ -52,7 +52,7 @@ export default function ClientsCreatePage({ id }: params){
                     onSuccess={() => store.router.navigate("/clients")}
                     />
 
-           </div>
+            </div>
         </>
     );
 }

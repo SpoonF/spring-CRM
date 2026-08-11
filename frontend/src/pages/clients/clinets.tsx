@@ -6,7 +6,7 @@ export default function ClientsPage(){
 
     return (
         <>
-            <h1>Clients</h1>
+            <h1>{store.router.getRouteName()}</h1>
             <BaseTable 
                 path={store.apiPath + '/clients'} 
                 columns={['id', 'name', 'phone']}
